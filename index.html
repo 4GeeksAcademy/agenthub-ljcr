@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="es" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentHub Admin</title>
+    <script>
+      (function () {
+        var storedTheme = null;
+        try {
+          storedTheme = localStorage.getItem("theme");
+        } catch (error) {
+          storedTheme = null;
+        }
+
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var initialTheme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : prefersDark ? "dark" : "light";
+        var shouldUseDark = initialTheme === "dark";
+
+        if (shouldUseDark) {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+
+        document.documentElement.setAttribute("data-theme", initialTheme);
+      })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+      };
+
+      if (typeof tailwind.refresh === "function") {
+        tailwind.refresh();
+      }
+    </script>
+  </head>
+  <body class="h-full bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100">
+    <div class="min-h-screen md:pl-[260px]">
+      <aside
+        class="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col border-r border-slate-200/70 bg-white/90 p-4 shadow-sm backdrop-blur md:flex dark:border-slate-700/70 dark:bg-slate-800"
+        aria-label="Sidebar principal"
+      >
+        <div class="mb-6 px-2">
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">AgentHub</p>
+          <h1 class="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">Modern Admin</h1>
+        </div>
+
+        <nav class="flex flex-1 flex-col gap-1" aria-label="Secciones">
+          <a
+            href="#dashboard"
+            class="rounded-lg border-l-4 border-indigo-700 bg-indigo-100 px-3 py-2 text-sm font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300"
+            aria-current="page"
+          >
+            Dashboard
+          </a>
+          <a href="#usuarios" class="rounded-lg border-l-4 border-transparent px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+            Gestion de usuarios
+          </a>
+          <a href="#agentes" class="rounded-lg border-l-4 border-transparent px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+            Gestion de agentes
+          </a>
+          <a href="#skills" class="rounded-lg border-l-4 border-transparent px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+            Skills
+          </a>
+          <a href="#contrataciones" class="rounded-lg border-l-4 border-transparent px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+            Contrataciones de agentes
+          </a>
+          <a href="#errores" class="rounded-lg border-l-4 border-transparent px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+            Log de errores
+          </a>
+        </nav>
+      </aside>
+
+      <div class="flex min-h-screen flex-col">
+        <header class="sticky top-0 z-20 border-b border-slate-200/70 bg-white/85 px-4 py-3 backdrop-blur md:px-8 dark:border-slate-700/70 dark:bg-slate-800/90">
+          <div class="mx-auto flex w-full max-w-[1440px] items-center justify-between">
+            <div>
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Seccion activa</p>
+              <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Dashboard</h2>
+            </div>
+
+            <button
+              id="theme-toggle"
+              type="button"
+              class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              aria-label="Cambiar tema"
+              aria-pressed="false"
+            >
+              <span id="theme-icon" aria-hidden="true">☀️</span>
+              <span id="theme-label">Modo claro</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 py-6 md:px-8" role="main" aria-label="Contenido principal">
+          <section id="dashboard" class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800" aria-label="Vista de dashboard">
+            <div class="mb-4">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Vista 1</p>
+              <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Dashboard</h3>
+            </div>
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-xl border border-slate-200/70 bg-slate-50 p-4 dark:border-slate-700/70 dark:bg-slate-700/40">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Ingresos totales</p>
+                <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">USD 148,200</p>
+              </article>
+              <article class="rounded-xl border border-slate-200/70 bg-slate-50 p-4 dark:border-slate-700/70 dark:bg-slate-700/40">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Perdida por descuentos</p>
+                <p class="mt-2 text-2xl font-bold text-amber-700 dark:text-amber-300">USD 9,340</p>
+              </article>
+              <article class="rounded-xl border border-slate-200/70 bg-slate-50 p-4 dark:border-slate-700/70 dark:bg-slate-700/40">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Agentes activos</p>
+                <p class="mt-2 text-2xl font-bold text-emerald-700 dark:text-emerald-300">31</p>
+              </article>
+              <article class="rounded-xl border border-slate-200/70 bg-slate-50 p-4 dark:border-slate-700/70 dark:bg-slate-700/40">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Agentes fallando</p>
+                <p class="mt-2 text-2xl font-bold text-rose-700 dark:text-rose-300">4</p>
+              </article>
+            </div>
+          </section>
+
+          <section id="usuarios" class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800" aria-label="Vista de gestion de usuarios">
+            <div class="mb-4">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Vista 2</p>
+              <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Gestion de usuarios</h3>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+              <table class="min-w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-700/60">
+                  <tr>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Nombre</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Email</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Plan</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Estado</th>
+                    <th class="px-4 py-3 text-right font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-slate-200/70 dark:border-slate-700/70">
+                    <td class="px-4 py-3">Laura Mendez</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">laura@acme.com</td>
+                    <td class="px-4 py-3">Enterprise</td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Activo</span></td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="user-actions-1" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="user-actions-1" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Detalle de usuario" data-detail-body="Laura Mendez | laura@acme.com | Plan Enterprise | Activo" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                          <button type="button" role="menuitem" class="block w-full rounded-md px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/30">Eliminar</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="agentes" class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800" aria-label="Vista de gestion de agentes">
+            <div class="mb-4">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Vista 3</p>
+              <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Gestion de agentes</h3>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+              <table class="min-w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/60">
+                  <tr>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Agente</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Propietario</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Estado</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Skills</th>
+                    <th class="px-4 py-3 text-right font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-slate-200/70 dark:border-slate-700/70">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">OnboardBot</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Acme Corp</td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Activo</span></td>
+                    <td class="px-4 py-3">
+                      <button type="button" data-collapsible-toggle="agent-1" aria-expanded="false" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <span data-collapsible-icon class="text-sm leading-none">▸</span>
+                        Ver skills
+                      </button>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="agent-actions-1" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="agent-actions-1" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Detalle de agente: OnboardBot" data-detail-body="Propietario: Acme Corp | Estado: Activo | Skills: Clasificacion de tickets, Resumen de contratos, Seguimiento de activacion" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                          <button type="button" role="menuitem" data-modal-open="agent-config-modal" data-agent-name="OnboardBot" data-agent-prompt="Eres un agente de onboarding. Guía a nuevos clientes con lenguaje claro y verifica cada paso antes de continuar." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Configurar</button>
+                          <button type="button" role="menuitem" class="block w-full rounded-md px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/30">Eliminar</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-slate-200/70 dark:border-slate-700/70">
+                    <td colspan="5" class="px-4 pb-2 pt-0">
+                      <div data-collapsible-panel="agent-1" class="max-h-0 overflow-hidden opacity-0 transition-[max-height,opacity] duration-300 ease-out">
+                        <ul class="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/50 dark:text-slate-200">
+                          <li>Clasificacion de tickets</li>
+                          <li>Resumen de contratos</li>
+                          <li>Seguimiento de activacion</li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr class="border-t border-slate-200/70 dark:border-slate-700/70">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">SalesPilot</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Nova Retail</td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Activo</span></td>
+                    <td class="px-4 py-3">
+                      <button type="button" data-collapsible-toggle="agent-2" aria-expanded="false" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <span data-collapsible-icon class="text-sm leading-none">▸</span>
+                        Ver skills
+                      </button>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="agent-actions-2" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="agent-actions-2" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Detalle de agente: SalesPilot" data-detail-body="Propietario: Nova Retail | Estado: Activo | Skills: Recomendador de productos, Score de oportunidad, Email follow-up automatico" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                          <button type="button" role="menuitem" data-modal-open="agent-config-modal" data-agent-name="SalesPilot" data-agent-prompt="Actua como asesor comercial B2B. Prioriza calificacion de leads y responde con propuestas breves orientadas a cierre." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Configurar</button>
+                          <button type="button" role="menuitem" class="block w-full rounded-md px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/30">Eliminar</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-slate-200/70 dark:border-slate-700/70">
+                    <td colspan="5" class="px-4 pb-2 pt-0">
+                      <div data-collapsible-panel="agent-2" class="max-h-0 overflow-hidden opacity-0 transition-[max-height,opacity] duration-300 ease-out">
+                        <ul class="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/50 dark:text-slate-200">
+                          <li>Recomendador de productos</li>
+                          <li>Score de oportunidad</li>
+                          <li>Email follow-up automatico</li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr class="border-t border-slate-200/70 dark:border-slate-700/70">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">SupportNexus</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">CloudDesk</td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Inactivo</span></td>
+                    <td class="px-4 py-3">
+                      <button type="button" data-collapsible-toggle="agent-3" aria-expanded="false" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <span data-collapsible-icon class="text-sm leading-none">▸</span>
+                        Ver skills
+                      </button>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="agent-actions-3" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="agent-actions-3" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Detalle de agente: SupportNexus" data-detail-body="Propietario: CloudDesk | Estado: Inactivo | Skills: Routing inteligente, Analisis de sentimiento, Sugerencias de base de conocimiento" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                          <button type="button" role="menuitem" data-modal-open="agent-config-modal" data-agent-name="SupportNexus" data-agent-prompt="Resuelve incidencias de soporte en tono profesional. Si faltan datos, solicita logs antes de proponer solucion." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Configurar</button>
+                          <button type="button" role="menuitem" class="block w-full rounded-md px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/30">Eliminar</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-slate-200/70 dark:border-slate-700/70">
+                    <td colspan="5" class="px-4 pb-2 pt-0">
+                      <div data-collapsible-panel="agent-3" class="max-h-0 overflow-hidden opacity-0 transition-[max-height,opacity] duration-300 ease-out">
+                        <ul class="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/50 dark:text-slate-200">
+                          <li>Routing inteligente</li>
+                          <li>Analisis de sentimiento</li>
+                          <li>Sugerencias de base de conocimiento</li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr class="border-t border-slate-200/70 dark:border-slate-700/70">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">OpsSentinel</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">FinAxis</td>
+                    <td class="px-4 py-3"><span class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Fallando</span></td>
+                    <td class="px-4 py-3">
+                      <button type="button" data-collapsible-toggle="agent-4" aria-expanded="false" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <span data-collapsible-icon class="text-sm leading-none">▸</span>
+                        Ver skills
+                      </button>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="agent-actions-4" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="agent-actions-4" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Detalle de agente: OpsSentinel" data-detail-body="Propietario: FinAxis | Estado: Fallando | Skills: Deteccion de anomalias, Correlacion de errores, Alertas predictivas" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                          <button type="button" role="menuitem" data-modal-open="agent-config-modal" data-agent-name="OpsSentinel" data-agent-prompt="Monitorea eventos operativos en tiempo real. Escala a humano cuando detectes patrones criticos o repetitivos." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Configurar</button>
+                          <button type="button" role="menuitem" class="block w-full rounded-md px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/30">Eliminar</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-slate-200/70 dark:border-slate-700/70">
+                    <td colspan="5" class="px-4 pb-2 pt-0">
+                      <div data-collapsible-panel="agent-4" class="max-h-0 overflow-hidden opacity-0 transition-[max-height,opacity] duration-300 ease-out">
+                        <ul class="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/50 dark:text-slate-200">
+                          <li>Deteccion de anomalias</li>
+                          <li>Correlacion de errores</li>
+                          <li>Alertas predictivas</li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="skills" class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800" aria-label="Vista de skills">
+            <div class="mb-4">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Vista 4</p>
+              <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Skills</h3>
+            </div>
+
+            <div class="mb-4 rounded-xl border border-slate-200/70 bg-slate-50 p-4 dark:border-slate-700/70 dark:bg-slate-800/50">
+              <h4 class="text-base font-semibold text-slate-900 dark:text-slate-100">Que es una skill en AgentHub</h4>
+              <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                Una skill es una capacidad modular que se adjunta a uno o mas agentes para ampliar su comportamiento en tareas concretas, como clasificar tickets, resumir contratos o detectar anomalias.
+              </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800/60">
+                <h5 class="text-base font-semibold text-slate-900 dark:text-slate-100">Clasificacion Inteligente</h5>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Etiqueta conversaciones y tickets por prioridad y tipo de incidente.</p>
+                <p class="mt-4 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Agentes habilitados: <span class="text-slate-800 dark:text-slate-100">12</span></p>
+                <button type="button" data-modal-open="entity-detail-modal" data-detail-title="Skill: Clasificacion Inteligente" data-detail-body="Capacidad para etiquetar automaticamente tickets por prioridad, categoria y urgencia." class="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+              </article>
+
+              <article class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800/60">
+                <h5 class="text-base font-semibold text-slate-900 dark:text-slate-100">Resumen de Contratos</h5>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Extrae clausulas clave y riesgos operativos en lenguaje ejecutivo.</p>
+                <p class="mt-4 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Agentes habilitados: <span class="text-slate-800 dark:text-slate-100">8</span></p>
+                <button type="button" data-modal-open="entity-detail-modal" data-detail-title="Skill: Resumen de Contratos" data-detail-body="Genera vistas ejecutivas de contratos con riesgos y obligaciones principales." class="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+              </article>
+
+              <article class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800/60">
+                <h5 class="text-base font-semibold text-slate-900 dark:text-slate-100">Monitoreo de Salud</h5>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Analiza telemetria y anticipa degradaciones en flujos criticos.</p>
+                <p class="mt-4 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Agentes habilitados: <span class="text-slate-800 dark:text-slate-100">15</span></p>
+                <button type="button" data-modal-open="entity-detail-modal" data-detail-title="Skill: Monitoreo de Salud" data-detail-body="Supervisa metricas operativas y detecta anomalias tempranas en la flota de agentes." class="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+              </article>
+
+              <article class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800/60">
+                <h5 class="text-base font-semibold text-slate-900 dark:text-slate-100">Automatizacion de Follow-up</h5>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Dispara respuestas y recordatorios contextuales para cerrar tareas pendientes.</p>
+                <p class="mt-4 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Agentes habilitados: <span class="text-slate-800 dark:text-slate-100">10</span></p>
+                <button type="button" data-modal-open="entity-detail-modal" data-detail-title="Skill: Automatizacion de Follow-up" data-detail-body="Orquesta recordatorios y mensajes de seguimiento con reglas de negocio." class="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+              </article>
+            </div>
+          </section>
+
+          <section id="contrataciones" class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800" aria-label="Vista de contrataciones">
+            <div class="mb-4">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Vista 5</p>
+              <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Contrataciones de agentes</h3>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+              <table class="w-full min-w-[920px] text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/60">
+                  <tr>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Cliente</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Agente</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Skills contratadas</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Fechas</th>
+                    <th class="px-4 py-3 font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Importe total</th>
+                    <th class="px-4 py-3 text-right font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-slate-200/70 even:bg-slate-50/60 dark:border-slate-700/70 dark:even:bg-slate-800/50">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">Acme Corp</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">OnboardBot</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">3 skills</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">01/04/2026 - 30/06/2026</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">USD 2,350.00</td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="contract-actions-1" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="contract-actions-1" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="contract-detail-modal" data-contract-client="Acme Corp" data-contract-agent="OnboardBot" data-contract-dates="01/04/2026 - 30/06/2026" data-contract-items="Clasificacion inteligente:900;Resumen de contratos:700;Activacion guiada:450;Soporte premium:300" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr class="border-t border-slate-200/70 even:bg-slate-50/60 dark:border-slate-700/70 dark:even:bg-slate-800/50">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">Nova Retail</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">SalesPilot</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">4 skills</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">15/03/2026 - 15/09/2026</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">USD 3,120.00</td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="contract-actions-2" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="contract-actions-2" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="contract-detail-modal" data-contract-client="Nova Retail" data-contract-agent="SalesPilot" data-contract-dates="15/03/2026 - 15/09/2026" data-contract-items="Recomendador de productos:1100;Score de oportunidad:720;Secuencias de email:780;Integracion CRM:520" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr class="border-t border-slate-200/70 even:bg-slate-50/60 dark:border-slate-700/70 dark:even:bg-slate-800/50">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">CloudDesk</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">SupportNexus</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">2 skills</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">10/02/2026 - 10/08/2026</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">USD 1,760.00</td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="contract-actions-3" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="contract-actions-3" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="contract-detail-modal" data-contract-client="CloudDesk" data-contract-agent="SupportNexus" data-contract-dates="10/02/2026 - 10/08/2026" data-contract-items="Routing inteligente:680;Analisis de sentimiento:560;Base de conocimiento:360;Mantenimiento:160" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr class="border-t border-slate-200/70 even:bg-slate-50/60 dark:border-slate-700/70 dark:even:bg-slate-800/50">
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-100">FinAxis</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">OpsSentinel</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">3 skills</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">01/05/2026 - 31/12/2026</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100">USD 2,940.00</td>
+                    <td class="px-4 py-3 text-right">
+                      <div class="relative inline-flex" data-dropdown-root>
+                        <button type="button" data-dropdown-toggle="contract-actions-4" aria-expanded="false" aria-haspopup="true" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">⋮</button>
+                        <div data-dropdown-menu="contract-actions-4" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                          <button type="button" role="menuitem" data-modal-open="contract-detail-modal" data-contract-client="FinAxis" data-contract-agent="OpsSentinel" data-contract-dates="01/05/2026 - 31/12/2026" data-contract-items="Deteccion de anomalias:980;Correlacion de errores:760;Alertas predictivas:820;SLA extendido:380" class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="errores" class="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-700/70 dark:bg-slate-800" aria-label="Vista de log de errores">
+            <div class="mb-4">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Vista 6</p>
+              <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Log de errores</h3>
+            </div>
+
+            <div class="space-y-3">
+              <article data-error-row class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">2026-05-26 09:42 | OpsSentinel</p>
+                    <h4 class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">Timeout en correlacion de eventos</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-error-badge class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Critical</span>
+                    <div class="relative" data-dropdown-root>
+                      <button type="button" data-dropdown-toggle="error-actions-1" aria-expanded="false" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none dark:border-slate-600 dark:bg-slate-800">⋮</button>
+                      <div data-dropdown-menu="error-actions-1" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                        <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Error Critico | OpsSentinel" data-detail-body="Timeout en correlacion de eventos. Correlation ID: OPS-CRIT-942." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        <button type="button" role="menuitem" data-error-resolve class="block w-full rounded-md px-3 py-2 text-left text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">Marcar como resuelto</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article data-error-row class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">2026-05-26 09:18 | SupportNexus</p>
+                    <h4 class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">Respuesta vacia del proveedor de embeddings</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-error-badge class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Warning</span>
+                    <div class="relative" data-dropdown-root>
+                      <button type="button" data-dropdown-toggle="error-actions-2" aria-expanded="false" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none dark:border-slate-600 dark:bg-slate-800">⋮</button>
+                      <div data-dropdown-menu="error-actions-2" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                        <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Warning | SupportNexus" data-detail-body="Respuesta vacia del proveedor de embeddings. Reintento recomendado." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        <button type="button" role="menuitem" data-error-resolve class="block w-full rounded-md px-3 py-2 text-left text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">Marcar como resuelto</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article data-error-row class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">2026-05-26 08:57 | SalesPilot</p>
+                    <h4 class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">Intento de escritura en indice de solo lectura</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-error-badge class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Critical</span>
+                    <div class="relative" data-dropdown-root>
+                      <button type="button" data-dropdown-toggle="error-actions-3" aria-expanded="false" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none dark:border-slate-600 dark:bg-slate-800">⋮</button>
+                      <div data-dropdown-menu="error-actions-3" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                        <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Error Critico | SalesPilot" data-detail-body="Intento de escritura en indice de solo lectura. Requiere rotacion de indice." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        <button type="button" role="menuitem" data-error-resolve class="block w-full rounded-md px-3 py-2 text-left text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">Marcar como resuelto</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article data-error-row class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">2026-05-26 08:30 | OnboardBot</p>
+                    <h4 class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">Retraso superior a SLA en onboarding batch</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-error-badge class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Warning</span>
+                    <div class="relative" data-dropdown-root>
+                      <button type="button" data-dropdown-toggle="error-actions-4" aria-expanded="false" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none dark:border-slate-600 dark:bg-slate-800">⋮</button>
+                      <div data-dropdown-menu="error-actions-4" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                        <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Warning | OnboardBot" data-detail-body="Retraso superior a SLA en onboarding batch. Ventana afectada: 08:00-08:20." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        <button type="button" role="menuitem" data-error-resolve class="block w-full rounded-md px-3 py-2 text-left text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">Marcar como resuelto</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article data-error-row class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">2026-05-26 08:12 | OpsSentinel</p>
+                    <h4 class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">Token de servicio expirado para webhook externo</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-error-badge class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">Info</span>
+                    <div class="relative" data-dropdown-root>
+                      <button type="button" data-dropdown-toggle="error-actions-5" aria-expanded="false" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none dark:border-slate-600 dark:bg-slate-800">⋮</button>
+                      <div data-dropdown-menu="error-actions-5" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                        <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Info | OpsSentinel" data-detail-body="Token de servicio expirado para webhook externo. Renovacion completada." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        <button type="button" role="menuitem" data-error-resolve class="block w-full rounded-md px-3 py-2 text-left text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">Marcar como resuelto</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article data-error-row class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">2026-05-26 07:55 | SupportNexus</p>
+                    <h4 class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">Cache miss repetitivo en modulo de respuesta rapida</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-error-badge class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Warning</span>
+                    <div class="relative" data-dropdown-root>
+                      <button type="button" data-dropdown-toggle="error-actions-6" aria-expanded="false" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base leading-none dark:border-slate-600 dark:bg-slate-800">⋮</button>
+                      <div data-dropdown-menu="error-actions-6" class="absolute right-0 top-[calc(100%+0.5rem)] z-50 hidden min-w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800" role="menu">
+                        <button type="button" role="menuitem" data-modal-open="entity-detail-modal" data-detail-title="Warning | SupportNexus" data-detail-body="Cache miss repetitivo en modulo de respuesta rapida. Umbral: 18 misses/min." class="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Ver detalle</button>
+                        <button type="button" role="menuitem" data-error-resolve class="block w-full rounded-md px-3 py-2 text-left text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30">Marcar como resuelto</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div
+      id="agent-config-modal"
+      data-modal
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm"
+      aria-hidden="true"
+    >
+      <div class="absolute inset-0" data-modal-backdrop></div>
+      <div class="relative z-10 w-full max-w-xl rounded-2xl border border-slate-200/70 bg-white p-5 shadow-xl dark:border-slate-700/70 dark:bg-slate-800">
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Configuracion de agente</p>
+            <h4 id="agent-config-title" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Prompt del sistema</h4>
+          </div>
+          <button
+            type="button"
+            data-modal-close
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            aria-label="Cerrar modal"
+          >
+            Cerrar
+          </button>
+        </div>
+        <label for="agent-config-prompt" class="mb-2 block font-mono text-xs font-semibold uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Prompt editable</label>
+        <textarea
+          id="agent-config-prompt"
+          rows="8"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm leading-6 text-slate-700 outline-none focus:border-indigo-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div id="contract-detail-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm" aria-hidden="true">
+      <div class="absolute inset-0" data-modal-backdrop></div>
+      <div class="relative z-10 w-full max-w-2xl rounded-2xl border border-slate-200/70 bg-white p-5 shadow-xl dark:border-slate-700/70 dark:bg-slate-800">
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Detalle de contratacion</p>
+            <h4 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Recibo de servicios</h4>
+          </div>
+          <button type="button" data-modal-close class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Cerrar modal">Cerrar</button>
+        </div>
+
+        <div class="rounded-xl border border-slate-200/70 p-4 dark:border-slate-700/70">
+          <div class="grid gap-3 text-sm sm:grid-cols-3">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Cliente</p>
+              <p id="contract-client" class="mt-1 font-semibold text-slate-900 dark:text-slate-100">-</p>
+            </div>
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Agente</p>
+              <p id="contract-agent" class="mt-1 font-semibold text-slate-900 dark:text-slate-100">-</p>
+            </div>
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Periodo</p>
+              <p id="contract-dates" class="mt-1 font-semibold text-slate-900 dark:text-slate-100">-</p>
+            </div>
+          </div>
+
+          <div class="mt-4 overflow-hidden rounded-lg border border-slate-200/70 dark:border-slate-700/70">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-800/60">
+                <tr>
+                  <th class="px-3 py-2 text-left font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Skill / concepto</th>
+                  <th class="px-3 py-2 text-right font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="contract-items-body"></tbody>
+              <tfoot class="bg-slate-50 dark:bg-slate-800/60">
+                <tr>
+                  <td class="px-3 py-2 text-right font-mono text-xs uppercase tracking-[0.05em] text-slate-500 dark:text-slate-300">Total</td>
+                  <td id="contract-total" class="px-3 py-2 text-right text-sm font-bold text-slate-900 dark:text-slate-100">USD 0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="entity-detail-modal" data-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm" aria-hidden="true">
+      <div class="absolute inset-0" data-modal-backdrop></div>
+      <div class="relative z-10 w-full max-w-xl rounded-2xl border border-slate-200/70 bg-white p-5 shadow-xl dark:border-slate-700/70 dark:bg-slate-800">
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <h4 id="entity-detail-title" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Detalle</h4>
+          <button type="button" data-modal-close class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Cerrar modal">Cerrar</button>
+        </div>
+        <p id="entity-detail-body" class="text-sm leading-6 text-slate-600 dark:text-slate-300"></p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var toggle = document.getElementById("theme-toggle");
+        var icon = document.getElementById("theme-icon");
+        var label = document.getElementById("theme-label");
+        var mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        var openDropdownId = null;
+
+        function updateToggleUI(isDark) {
+          toggle.setAttribute("aria-pressed", String(isDark));
+          icon.textContent = isDark ? "🌙" : "☀️";
+          label.textContent = isDark ? "Modo oscuro" : "Modo claro";
+        }
+
+        function setRootTheme(isDark) {
+          root.classList.remove("dark");
+          if (isDark) {
+            root.classList.add("dark");
+          }
+
+          root.setAttribute("data-theme", isDark ? "dark" : "light");
+        }
+
+        function applyTheme(theme, persist) {
+          var isDark = theme === "dark";
+          setRootTheme(isDark);
+          updateToggleUI(isDark);
+
+          if (persist) {
+            try {
+              localStorage.setItem("theme", theme);
+            } catch (error) {
+              // Ignore storage errors (private mode / restricted environments).
+            }
+          }
+        }
+
+        var savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyTheme(savedTheme, false);
+        } else {
+          applyTheme(mediaQuery.matches ? "dark" : "light", false);
+        }
+
+        toggle.addEventListener("click", function () {
+          var currentIsDark = root.classList.contains("dark");
+          applyTheme(currentIsDark ? "light" : "dark", true);
+        });
+
+        function handleSystemThemeChange(event) {
+          var persistedTheme = null;
+          try {
+            persistedTheme = localStorage.getItem("theme");
+          } catch (error) {
+            persistedTheme = null;
+          }
+
+          if (!persistedTheme) {
+            applyTheme(event.matches ? "dark" : "light", false);
+          }
+        }
+
+        if (typeof mediaQuery.addEventListener === "function") {
+          mediaQuery.addEventListener("change", handleSystemThemeChange);
+        } else if (typeof mediaQuery.addListener === "function") {
+          mediaQuery.addListener(handleSystemThemeChange);
+        }
+
+        function closeAllDropdowns() {
+          var openMenus = document.querySelectorAll("[data-dropdown-menu]:not(.hidden)");
+          openMenus.forEach(function (menu) {
+            menu.classList.add("hidden");
+          });
+
+          var toggles = document.querySelectorAll("[data-dropdown-toggle][aria-expanded='true']");
+          toggles.forEach(function (btn) {
+            btn.setAttribute("aria-expanded", "false");
+          });
+
+          openDropdownId = null;
+        }
+
+        function openDropdown(dropdownId, triggerButton) {
+          closeAllDropdowns();
+
+          var menu = document.querySelector('[data-dropdown-menu="' + dropdownId + '"]');
+          if (!menu) {
+            return;
+          }
+
+          menu.classList.remove("hidden");
+          triggerButton.setAttribute("aria-expanded", "true");
+          openDropdownId = dropdownId;
+        }
+
+        function closeModal(modal) {
+          if (!modal) {
+            return;
+          }
+
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          modal.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("overflow-hidden");
+        }
+
+        function openModal(modalId) {
+          var modal = document.getElementById(modalId);
+          if (!modal || !modal.hasAttribute("data-modal")) {
+            return;
+          }
+
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          modal.setAttribute("aria-hidden", "false");
+          document.body.classList.add("overflow-hidden");
+        }
+
+        function formatMoney(value) {
+          return "USD " + value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function populateContractModal(trigger) {
+          var client = trigger.getAttribute("data-contract-client") || "-";
+          var agent = trigger.getAttribute("data-contract-agent") || "-";
+          var dates = trigger.getAttribute("data-contract-dates") || "-";
+          var itemsRaw = trigger.getAttribute("data-contract-items") || "";
+
+          var clientEl = document.getElementById("contract-client");
+          var agentEl = document.getElementById("contract-agent");
+          var datesEl = document.getElementById("contract-dates");
+          var itemsBody = document.getElementById("contract-items-body");
+          var totalEl = document.getElementById("contract-total");
+
+          if (!clientEl || !agentEl || !datesEl || !itemsBody || !totalEl) {
+            return;
+          }
+
+          clientEl.textContent = client;
+          agentEl.textContent = agent;
+          datesEl.textContent = dates;
+
+          itemsBody.innerHTML = "";
+          var total = 0;
+          var entries = itemsRaw.split(";").filter(Boolean);
+
+          entries.forEach(function (entry) {
+            var parts = entry.split(":");
+            var concept = parts[0] ? parts[0].trim() : "Item";
+            var amount = Number(parts[1] || 0);
+            total += amount;
+
+            var tr = document.createElement("tr");
+            tr.className = "border-t border-slate-200/70 dark:border-slate-700/70";
+            tr.innerHTML =
+              '<td class="px-3 py-2 text-slate-700 dark:text-slate-200">' +
+              concept +
+              '</td><td class="px-3 py-2 text-right text-slate-700 dark:text-slate-200">' +
+              formatMoney(amount) +
+              "</td>";
+
+            itemsBody.appendChild(tr);
+          });
+
+          totalEl.textContent = formatMoney(total);
+        }
+
+        function populateEntityDetailModal(trigger) {
+          var title = trigger.getAttribute("data-detail-title") || "Detalle";
+          var body = trigger.getAttribute("data-detail-body") || "";
+          var titleEl = document.getElementById("entity-detail-title");
+          var bodyEl = document.getElementById("entity-detail-body");
+
+          if (titleEl) {
+            titleEl.textContent = title;
+          }
+
+          if (bodyEl) {
+            bodyEl.textContent = body;
+          }
+        }
+
+        function expandCollapsible(panel) {
+          panel.dataset.expanded = "true";
+          panel.classList.remove("opacity-0");
+          panel.classList.add("opacity-100");
+          panel.style.maxHeight = panel.scrollHeight + "px";
+        }
+
+        function collapseCollapsible(panel) {
+          panel.dataset.expanded = "false";
+
+          if (panel.style.maxHeight === "none") {
+            panel.style.maxHeight = panel.scrollHeight + "px";
+            panel.offsetHeight;
+          }
+
+          panel.style.maxHeight = "0px";
+          panel.classList.remove("opacity-100");
+          panel.classList.add("opacity-0");
+        }
+
+        var collapsiblePanels = document.querySelectorAll("[data-collapsible-panel]");
+        collapsiblePanels.forEach(function (panel) {
+          panel.dataset.expanded = "false";
+          panel.addEventListener("transitionend", function (event) {
+            if (event.propertyName !== "max-height") {
+              return;
+            }
+
+            if (panel.dataset.expanded === "true") {
+              panel.style.maxHeight = "none";
+            }
+          });
+        });
+
+        document.addEventListener("click", function (event) {
+          var dropdownToggle = event.target.closest("[data-dropdown-toggle]");
+          if (dropdownToggle) {
+            var dropdownId = dropdownToggle.getAttribute("data-dropdown-toggle");
+            var isExpanded = dropdownToggle.getAttribute("aria-expanded") === "true";
+
+            if (isExpanded && openDropdownId === dropdownId) {
+              closeAllDropdowns();
+            } else {
+              openDropdown(dropdownId, dropdownToggle);
+            }
+
+            return;
+          }
+
+          if (!event.target.closest("[data-dropdown-root]")) {
+            closeAllDropdowns();
+          }
+
+          var collapsibleToggle = event.target.closest("[data-collapsible-toggle]");
+          if (collapsibleToggle) {
+            var collapsibleId = collapsibleToggle.getAttribute("data-collapsible-toggle");
+            var panel = document.querySelector('[data-collapsible-panel="' + collapsibleId + '"]');
+
+            if (!panel) {
+              return;
+            }
+
+            var willExpand = collapsibleToggle.getAttribute("aria-expanded") !== "true";
+            collapsibleToggle.setAttribute("aria-expanded", String(willExpand));
+
+            var icon = collapsibleToggle.querySelector("[data-collapsible-icon]");
+            if (icon) {
+              icon.textContent = willExpand ? "▾" : "▸";
+            }
+
+            if (willExpand) {
+              expandCollapsible(panel);
+            } else {
+              collapseCollapsible(panel);
+            }
+
+            return;
+          }
+
+          var modalOpenTrigger = event.target.closest("[data-modal-open]");
+          if (modalOpenTrigger) {
+            var agentName = modalOpenTrigger.getAttribute("data-agent-name");
+            var agentPrompt = modalOpenTrigger.getAttribute("data-agent-prompt");
+
+            if (agentName) {
+              var configTitle = document.getElementById("agent-config-title");
+              if (configTitle) {
+                configTitle.textContent = "Prompt del sistema - " + agentName;
+              }
+            }
+
+            if (agentPrompt !== null) {
+              var promptTextarea = document.getElementById("agent-config-prompt");
+              if (promptTextarea) {
+                promptTextarea.value = agentPrompt;
+              }
+            }
+
+            if (modalOpenTrigger.getAttribute("data-modal-open") === "contract-detail-modal") {
+              populateContractModal(modalOpenTrigger);
+            }
+
+            if (modalOpenTrigger.getAttribute("data-modal-open") === "entity-detail-modal") {
+              populateEntityDetailModal(modalOpenTrigger);
+            }
+
+            closeAllDropdowns();
+            openModal(modalOpenTrigger.getAttribute("data-modal-open"));
+            return;
+          }
+
+          var resolveTrigger = event.target.closest("[data-error-resolve]");
+          if (resolveTrigger) {
+            var errorRow = resolveTrigger.closest("[data-error-row]");
+            if (errorRow) {
+              var badge = errorRow.querySelector("[data-error-badge]");
+              if (badge) {
+                badge.textContent = "Resuelto";
+                badge.className = "rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200";
+              }
+
+              errorRow.classList.add("opacity-80");
+            }
+
+            closeAllDropdowns();
+            return;
+          }
+
+          if (event.target.closest("[data-modal-close]")) {
+            closeModal(event.target.closest("[data-modal]"));
+            return;
+          }
+
+          var backdrop = event.target.closest("[data-modal-backdrop]");
+          if (backdrop) {
+            closeModal(backdrop.closest("[data-modal]"));
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
